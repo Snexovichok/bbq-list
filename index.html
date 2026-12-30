@@ -99,7 +99,29 @@
       radial-gradient(circle at 94% 7%, rgba(190, 182, 240, .4), transparent 17px);
   }
 
-  .hero { text-align: center; }
+  .hero { position: relative; text-align: center; }
+
+  /* Гирлянды в верхних углах */
+  .corner { position: absolute; top: 0; left: 0; width: calc(var(--w) * .43); height: auto; overflow: visible; pointer-events: none; }
+  .corner.right { left: auto; right: 0; transform: scaleX(-1); }
+  .corner .wire { fill: none; stroke: #2b2a45; stroke-width: 1.4; }
+  .cap { fill: #2b2a45; }
+
+  /* Лампочка гаснет, меняет цвет и снова разгорается: красный, зелёный, синий */
+  .lamp { color: var(--c); fill: currentColor; animation: lamp 7.5s ease-in-out infinite; }
+  .lamp .halo { opacity: .24; }
+  @keyframes lamp {
+    0% { color: #ee5564; opacity: .35; }
+    9%, 24% { color: #ee5564; opacity: 1; }
+    33.2% { color: #ee5564; opacity: .35; }
+    33.4% { color: #45c98c; opacity: .35; }
+    42%, 57% { color: #45c98c; opacity: 1; }
+    66.5% { color: #45c98c; opacity: .35; }
+    66.7% { color: #5b90ff; opacity: .35; }
+    76%, 91% { color: #5b90ff; opacity: 1; }
+    100% { color: #5b90ff; opacity: .35; }
+  }
+
   .hero .btn { margin-top: 1.25rem; background: rgba(31, 30, 53, .7); }
   .hero .wrap { padding-top: calc(var(--w) * .8); padding-bottom: 1.75rem; }
 
@@ -229,8 +251,19 @@
     display: grid;
     gap: .75rem;
     padding-top: 1.5rem;
-    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
+    padding-bottom: 0;
   }
+
+  /* Снег, ёлка и подарки в самом низу */
+  .winter { position: relative; height: calc(17.5rem + env(safe-area-inset-bottom)); overflow: hidden; }
+  .winter svg, .winter canvas { position: absolute; display: block; }
+  .drift { left: 0; bottom: env(safe-area-inset-bottom); width: 100%; }
+  .drift.back { height: 5.5rem; }
+  .drift.front { height: 3.25rem; }
+  .winter::after { content: ""; position: absolute; inset: auto 0 0; height: env(safe-area-inset-bottom); background: #9093bf; }
+  .tree { left: 50%; bottom: calc(1.75rem + env(safe-area-inset-bottom)); width: 13rem; transform: translateX(-50%); overflow: visible; }
+  .winter canvas { inset: 0; width: 100%; height: 100%; }
+
   .btn {
     min-height: 52px;
     padding: .5rem 1.25rem;
@@ -257,7 +290,9 @@
   /* Пожелания */
   #wishes { scroll-margin-top: 11rem; }
   #wishes ul { margin-top: 1rem; }
-  .send { width: 100%; margin-top: .75rem; }
+  .send { display: grid; place-content: center; width: 100%; margin-top: .75rem; color: inherit; text-align: center; text-decoration: none; }
+  .send small { font-size: .875rem; font-weight: 400; color: var(--muted); }
+  .send:focus-visible { outline: 3px solid var(--glow); outline-offset: 2px; }
 
   .wish-dialog { margin-top: max(1.5rem, env(safe-area-inset-top)); width: min(26rem, calc(100vw - 2rem)); }
   .wish-dialog input {
@@ -323,6 +358,8 @@
 </div>
 
 <header class="hero">
+  <svg class="corner" viewBox="0 0 155 75" aria-hidden="true"></svg>
+  <svg class="corner right" viewBox="0 0 155 75" aria-hidden="true"></svg>
   <div class="wrap">
     <h1>Наше новогоднее барбекю</h1>
     <p class="sub">Список покупок. 1&nbsp;января, Дубай</p>
@@ -354,6 +391,41 @@
   <button type="button" class="btn primary" id="share">Поделиться</button>
   <button type="button" class="btn" id="reset">Сбросить отметки</button>
 </footer>
+
+<div class="winter" id="winter" aria-hidden="true">
+  <svg class="drift back" viewBox="0 0 360 88" preserveAspectRatio="none">
+    <path fill="#6c6f9e" d="M0 42C50 14 104 22 158 34S270 54 360 20V88H0Z"/>
+  </svg>
+  <svg class="tree" viewBox="0 0 200 184">
+    <circle cx="100" cy="20" r="20" fill="#f3dca6" opacity=".14"/>
+    <path fill="#51405a" d="M92 148h16v32H92z"/>
+    <g fill="#2f6660">
+      <path fill="#28584f" d="M100 78C88 108 66 132 42 150Q56 158 70 153 85 162 100 156 115 162 130 153 144 158 158 150C134 132 112 108 100 78Z"/>
+      <path d="M100 52C90 78 74 98 56 112Q68 119 79 115 90 122 100 118 110 122 121 115 132 119 144 112C126 98 110 78 100 52Z"/>
+      <path fill="#387770" d="M100 24C94 46 82 64 68 76Q78 83 86 79 94 85 100 82 106 85 114 79 122 83 132 76C118 64 106 46 100 24Z"/>
+    </g>
+    <g fill="#dfe0f3">
+      <path d="M100 24C95 42 88 54 79 65Q86 62 90 67 95 58 100 64 105 58 110 67 114 62 121 65C112 54 105 42 100 24Z"/>
+      <g><path d="M56 112C66 104 76 94 82 85Q85 94 78 100 71 109 56 112Z"/><path d="M42 150C56 141 68 130 76 119Q80 129 72 136 63 147 42 150Z"/></g>
+      <g transform="matrix(-1 0 0 1 200 0)"><path d="M56 112C66 104 76 94 82 85Q85 94 78 100 71 109 56 112Z"/><path d="M42 150C56 141 68 130 76 119Q80 129 72 136 63 147 42 150Z"/></g>
+    </g>
+    <g id="tree-lamps"></g>
+    <path fill="#f3dca6" d="M100 8l3.500 7.700 8.400.900-6.300 5.700 1.800 8.300-7.400-4.300-7.400 4.300 1.800-8.300-6.300-5.700 8.400-.900z"/>
+    <g>
+      <path fill="#7d74bd" d="M34 152h34v28H34z"/><path fill="#8f86cf" d="M31 147h40v8H31z"/><path fill="#dcd7f5" d="M48 147h6v33h-6z"/>
+      <path fill="none" stroke="#dcd7f5" stroke-width="2.600" d="M51 147c-4-9-14-9-12-3 1 3 8 3 12 3 4 0 11 0 12-3 2-6-8-6-12 3z"/>
+      <path fill="#b4566a" d="M14 163h22v17H14z"/><path fill="#c76a7d" d="M12 159h26v6H12z"/><path fill="#f0d3da" d="M23 159h4v21h-4z"/>
+      <path fill="#4c74b8" d="M130 157h30v23h-30z"/><path fill="#5f88cc" d="M127 152h36v8h-36z"/><path fill="#d3e0f7" d="M142 152h6v28h-6z"/>
+      <path fill="none" stroke="#d3e0f7" stroke-width="2.600" d="M145 152c-4-8-13-8-11-3 1 3 7 3 11 3 4 0 10 0 11-3 2-5-7-5-11 3z"/>
+      <path fill="#3f8a72" d="M160 166h22v14h-22z"/><path fill="#51a287" d="M158 162h26v6h-26z"/><path fill="#d2ede3" d="M169 162h4v18h-4z"/>
+    </g>
+  </svg>
+  <svg class="drift front" viewBox="0 0 360 52" preserveAspectRatio="none">
+    <defs><linearGradient id="snow" x2="0" y2="1"><stop stop-color="#d3d5ec"/><stop offset="1" stop-color="#9093bf"/></linearGradient></defs>
+    <path fill="url(#snow)" d="M0 14C44 2 92 26 150 25S256 8 300 9 344 14 360 20V52H0Z"/>
+  </svg>
+  <canvas id="snowfall"></canvas>
+</div>
 </div>
 
 <dialog id="confirm" aria-labelledby="confirm-title">
@@ -539,9 +611,11 @@
 
     var ul = el('ul');
     wishRows.forEach(function (row) { ul.append(row.li); });
-    var send = el('button', 'btn send', 'Отправить пожелания');
-    send.type = 'button';
-    send.addEventListener('click', function () { share('Мои пожелания к барбекю'); });
+    var send = el('a', 'btn send', 'Отправить пожелания в ТГ');
+    send.append(el('small', '', '(для уточнения)'));
+    send.href = telegramLink();
+    send.target = '_blank';
+    send.rel = 'noopener';
     section.replaceChildren(el('h2', 'flow', 'Пожелания'), ul, send);
 
     draft.replaceChildren.apply(draft, wishes.map(function (text) {
@@ -706,8 +780,20 @@
 
   $('share').addEventListener('click', function () { share('Список покупок для барбекю'); });
 
+  // Адрес страницы вместе с пожеланиями
+  function pageLink() {
+    return location.href.split('#')[0] + (wishes.length ? '#w=' + pack(wishes) : '');
+  }
+
+  // Открывает Telegram с готовым сообщением: получателя выбирает отправитель
+  function telegramLink() {
+    var text = 'Мои пожелания к барбекю (для уточнения):\n' + wishes.map(function (wish) { return '– ' + wish; }).join('\n');
+    if (text.length > 900) text = 'Мои пожелания к барбекю (для уточнения)';
+    return 'https://t.me/share/url?url=' + encodeURIComponent(pageLink()) + '&text=' + encodeURIComponent(text);
+  }
+
   async function share(text) {
-    var url = location.href.split('#')[0] + (wishes.length ? '#w=' + pack(wishes) : '');
+    var url = pageLink();
     if (navigator.share) {
       try {
         await navigator.share({ title: document.title, text: text, url: url });
@@ -746,9 +832,99 @@
     toastTimer = setTimeout(function () { node.classList.remove('show'); }, 2600);
   }
 
+  var COLORS = ['#ee5564', '#45c98c', '#5b90ff'];
+  function lampStyle(i) {
+    return 'style="--c:' + COLORS[i % 3] + ';animation-delay:-' + (i * 3.1 % 7.5).toFixed(1) + 's"';
+  }
+
+  function decorate() {
+    // Провода: начало, точка провисания, конец и число лампочек
+    var strands = [[[0, 50], [62, 62], [155, -4], 8], [[0, 20], [38, 34], [92, -4], 5]];
+    var html = '', n = 0;
+    strands.forEach(function (st) {
+      html += '<path class="wire" d="M' + st[0] + 'Q' + st[1] + ' ' + st[2] + '"/>';
+      for (var k = 0; k < st[3]; k++) {
+        var t = (k + .5) / st[3], u = 1 - t;
+        var x = u * u * st[0][0] + 2 * u * t * st[1][0] + t * t * st[2][0];
+        var y = u * u * st[0][1] + 2 * u * t * st[1][1] + t * t * st[2][1];
+        html += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + (k % 2 ? 14 : -12) + ')">' +
+          '<path class="cap" d="M-1.8-1h3.6v4h-3.6z"/><g class="lamp" ' + lampStyle(n++) + '>' +
+          '<circle class="halo" cy="7" r="9"/><path d="M-1.8 3C-5 7-3 12.500 0 13 3 12.500 5 7 1.800 3Z"/></g></g>';
+      }
+    });
+    document.querySelectorAll('.corner').forEach(function (svg) { svg.innerHTML = html; });
+
+    var spots = [[92, 74], [111, 72], [76, 108], [97, 100], [118, 108], [66, 146], [88, 138], [109, 146], [131, 142]];
+    $('tree-lamps').innerHTML = spots.map(function (spot, i) {
+      return '<g class="lamp" ' + lampStyle(i) + '><circle class="halo" cx="' + spot[0] + '" cy="' + spot[1] + '" r="7"/>' +
+        '<circle cx="' + spot[0] + '" cy="' + spot[1] + '" r="2.900"/></g>';
+    }).join('');
+  }
+
+  // Снегопад рисуется, только пока ёлка на экране, чтобы не тратить заряд
+  function snowfall() {
+    var canvas = $('snowfall'), ctx = canvas.getContext('2d');
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var flakes = [], width = 0, height = 0, visible = false, frame = 0, last = 0;
+
+    function flake(anywhere) {
+      var size = 1 + Math.random() * 2;
+      return {
+        x: Math.random() * width, y: anywhere ? Math.random() * height : -5, size: size,
+        speed: 14 + size * 11, sway: Math.random() * 6.3, floor: height - 8 - Math.random() * 34
+      };
+    }
+    function resize() {
+      var ratio = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.clientWidth === width && canvas.clientHeight === height) return;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      flakes = [];
+      for (var i = Math.min(130, Math.round(width / 7)); i > 0; i--) flakes.push(flake(true));
+      draw(0);
+    }
+    function draw(step) {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = '#eeeefb';
+      flakes.forEach(function (f, i) {
+        f.y += f.speed * step;
+        f.sway += step;
+        if (f.y > f.floor) f = flakes[i] = flake(false);
+        ctx.globalAlpha = .85 * Math.max(0, Math.min(1, f.y / 50, (f.floor - f.y) / 12));
+        ctx.beginPath();
+        ctx.arc(f.x + Math.sin(f.sway) * 7, f.y, f.size, 0, 6.3);
+        ctx.fill();
+      });
+    }
+    function tick(now) {
+      draw(Math.min(.05, (now - last) / 1000));
+      last = now;
+      frame = requestAnimationFrame(tick);
+    }
+    function update() {
+      cancelAnimationFrame(frame);
+      if (!visible || calm.matches) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    if (calm.addEventListener) calm.addEventListener('change', update);
+    new IntersectionObserver(function (entries) {
+      visible = entries[entries.length - 1].isIntersecting;
+      update();
+    }).observe(canvas);
+  }
+
   build();
   drawWishes();
   receive();
+  decorate();
+  snowfall();
 })();
 </script>
 </body>

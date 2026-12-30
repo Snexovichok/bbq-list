@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17100e">
+<meta name="format-detection" content="telephone=no">
+<title>Наше новогоднее барбекю</title>
+<meta name="description" content="Список покупок на 4 человек">
+<meta property="og:title" content="Наше новогоднее барбекю">
+<meta property="og:description" content="Список покупок на 4 человек">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317100e'/%3E%3Cpath d='M16 4c1 5 8 8 8 15a8 8 0 0 1-16 0c0-4 3-5 3-9 3 1 4 3 4 5 1-3 2-6 1-11z' fill='%23ff6b2c'/%3E%3C/svg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #17100e;
+    --surface: #221815;
+    --line: #3a2a24;
+    --edge: #8a6a5b;
+    --text: #f8ece2;
+    --muted: #c0a899;
+    --done: #9a8478;
+    --ember: #ff6b2c;
+    --amber: #ffb35c;
+    --heat: 0;
+    --serif: ui-serif, "New York", Georgia, "Noto Serif", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font: 400 1.0625rem/1.4 var(--sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .wrap {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+
+  /* Шапка: жар становится ярче по мере покупок */
+  .hero { position: relative; overflow: hidden; }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 95% at 50% 100%, #d9431a 0%, #7a2410 38%, transparent 74%);
+    opacity: calc(.42 + var(--heat) * .4);
+    transition: opacity .6s ease;
+  }
+  .hero .wrap { position: relative; padding-top: 3rem; padding-bottom: 2.25rem; }
+
+  h1 {
+    margin: 0;
+    font: 600 clamp(2.125rem, 10vw, 3.25rem)/1.08 var(--serif);
+    letter-spacing: -.015em;
+    text-wrap: balance;
+  }
+  .sub { margin: .75rem 0 0; font-size: 1.125rem; color: #f0d9c8; }
+
+  /* Прогресс и фильтр */
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar .wrap {
+    padding-top: calc(.75rem + env(safe-area-inset-top));
+    padding-bottom: .75rem;
+  }
+  .count { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .coals { display: flex; gap: 2px; height: 12px; margin: .5rem 0 .75rem; }
+  .coals i {
+    flex: 1;
+    border-radius: 4px 3px 5px 3px;
+    background: #43322b;
+    transition: background-color .35s ease, box-shadow .35s ease;
+  }
+  .coals i:nth-child(3n) { border-radius: 3px 5px 3px 4px; margin-top: 2px; }
+  .coals i:nth-child(3n+1) { margin-bottom: 2px; }
+  .coals i.lit { background: var(--ember); box-shadow: 0 0 7px rgba(255, 107, 44, .55); }
+  .coals i.lit:nth-child(4n+2) { background: var(--amber); }
+
+  .filter {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  .filter button {
+    min-height: 44px;
+    padding: 0 .5rem;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .filter button[aria-pressed="true"] { background: var(--ember); color: #1c0d06; font-weight: 600; }
+
+  /* Список */
+  main { padding-bottom: 1rem; }
+  section { margin-top: 2.5rem; }
+  h2 { margin: 0; font: 600 1.625rem/1.2 var(--serif); }
+  h2 span { color: var(--muted); font-weight: 400; }
+  h3 { margin: 1.5rem 0 .5rem; font-size: 1rem; font-weight: 600; color: var(--amber); }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-radius: 14px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  li + li { border-top: 1px solid var(--line); }
+
+  .item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .875rem;
+    min-height: 60px;
+    padding: .625rem 1rem;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  .item:active { background: #2d201b; }
+  .item input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+  .box {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--edge);
+    border-radius: 9px;
+    transition: background-color .15s ease, border-color .15s ease;
+  }
+  .box svg { width: 18px; height: 18px; opacity: 0; }
+
+  .label { min-width: 0; overflow-wrap: break-word; transition: color .15s ease; }
+  .label small { display: block; margin-top: .125rem; font-size: .9375rem; color: var(--muted); }
+
+  .item input:checked ~ .box { background: var(--ember); border-color: var(--ember); }
+  .item input:checked ~ .box svg { opacity: 1; }
+  .item input:checked ~ .label,
+  .item input:checked ~ .label small { color: var(--done); }
+  .item input:checked ~ .label { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+
+  .item:has(input:focus-visible) { outline: 3px solid var(--amber); outline-offset: -3px; border-radius: 14px; }
+  button:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+  .empty { margin: 3rem 0 1rem; text-align: center; font: 600 1.5rem/1.3 var(--serif); }
+
+  /* Действия */
+  .actions {
+    display: grid;
+    gap: .75rem;
+    padding-top: 1.5rem;
+    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
+  }
+  .btn {
+    min-height: 52px;
+    padding: .5rem 1.25rem;
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+    background: none;
+    font-weight: 600;
+  }
+  .btn.primary { background: var(--ember); border-color: var(--ember); color: #1c0d06; }
+  .btn:disabled { opacity: .45; cursor: default; }
+
+  dialog {
+    width: min(22rem, calc(100vw - 2rem));
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #2a1d19;
+    color: var(--text);
+  }
+  dialog::backdrop { background: rgba(10, 6, 5, .75); }
+  dialog h2 { font-size: 1.375rem; }
+  dialog p { margin: .5rem 0 1.25rem; color: var(--muted); }
+  dialog form { display: grid; gap: .625rem; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    z-index: 3;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    padding: .75rem 1.25rem;
+    border-radius: 12px;
+    background: var(--text);
+    color: #1c0d06;
+    font-weight: 500;
+    opacity: 0;
+    transform: translate(-50%, .5rem);
+    transition: opacity .2s ease, transform .2s ease;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (min-width: 34rem) {
+    .hero .wrap { padding-top: 4.5rem; padding-bottom: 3rem; }
+    .actions { grid-template-columns: 1fr 1fr; }
+  }
+  @media (hover: hover) {
+    .item:hover { background: #2a1d19; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Наше новогоднее барбекю</h1>
+    <p class="sub">Список покупок на&nbsp;4&nbsp;человек</p>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="coals" id="coals" aria-hidden="true"></div>
+    <div class="filter" role="group" aria-label="Какие покупки показать">
+      <button type="button" data-filter="all" aria-pressed="true">Все</button>
+      <button type="button" data-filter="left" aria-pressed="false">Осталось купить</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="list"></div>
+  <p class="empty" id="empty" hidden>Всё куплено, можно разжигать угли</p>
+  <noscript><p>Чтобы увидеть список, включите JavaScript в браузере.</p></noscript>
+</main>
+
+<footer class="wrap actions">
+  <button type="button" class="btn primary" id="share">Поделиться</button>
+  <button type="button" class="btn" id="reset">Сбросить отметки</button>
+</footer>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">Сбросить все отметки?</h2>
+  <p>Все покупки снова станут некупленными.</p>
+  <form method="dialog">
+    <button class="btn primary" value="yes">Сбросить</button>
+    <button class="btn" value="no" autofocus>Отмена</button>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Позиция: [постоянный id, название, уточнение].
+  // id хранится в отметках: при правке текста его менять не нужно.
+  var LIST = [
+    { title: 'Для гриля', where: 'Carrefour', groups: [
+      { title: 'Обязательно', items: [
+        ['coal', 'Древесный уголь', '3 кг (5 кг с запасом)'],
+        ['firelighters', 'Кубики для розжига', '1 упаковка'],
+        ['lighter', 'Длинная зажигалка или спички'],
+        ['grate', 'Решётка-зажим с ручкой', 'сначала измерить барбекюшницу'],
+        ['skewers', 'Стальные шампуры', '4–8 шт.'],
+        ['tongs', 'Длинные щипцы', '2 пары (для сырого и для готового)'],
+        ['glove', 'Жаропрочная перчатка'],
+        ['foil', 'Фольга'],
+        ['towels', 'Бумажные полотенца и влажные салфетки'],
+        ['bags', 'Мусорные пакеты'],
+        ['water', 'Вода', '5 л, чтобы залить угли']
+      ] },
+      { title: 'Желательно', items: [
+        ['thermometer', 'Термометр для мяса'],
+        ['brush', 'Щётка для решётки'],
+        ['tableware', 'Одноразовые тарелки, стаканы и приборы']
+      ] }
+    ] },
+    { title: 'Продукты', groups: [
+      { title: 'Мясо', items: [
+        ['chicken', 'Куриные бёдра без кости и кожи', '1–1,2 кг'],
+        ['sausages', 'Колбаски для гриля', '6–8 шт.']
+      ] },
+      { title: 'Овощи и зелень', items: [
+        ['pepper', 'Болгарский перец', '2 шт.'],
+        ['zucchini', 'Кабачки', '2 шт.'],
+        ['onion', 'Лук', '2 шт.'],
+        ['mushrooms', 'Шампиньоны, 300 г, или кукуруза, 4 початка'],
+        ['tomatoes', 'Помидоры', '4 шт.'],
+        ['cucumbers', 'Огурцы', '4 шт.'],
+        ['herbs', 'Зелень', '1–2 пучка']
+      ] },
+      { title: 'Для маринада', items: [
+        ['yogurt', 'Натуральный йогурт без сахара', '200 г'],
+        ['garlic', 'Чеснок', '1 головка'],
+        ['lemons', 'Лимоны', '2 шт.'],
+        ['spices', 'Паприка, соль, чёрный перец'],
+        ['oil', 'Растительное масло']
+      ] },
+      { title: 'К столу', items: [
+        ['bread', 'Лаваш или пита', '2 упаковки'],
+        ['sauces', 'Соусы', '1–2 вида'],
+        ['drinks', 'Напитки', '1–1,5 л на человека'],
+        ['ice', 'Лёд', '1 пакет']
+      ] }
+    ] }
+  ];
+
+  var KEY = 'bbq-list-v1';
+  var CHECK = '<svg viewBox="0 0 18 18" fill="none" stroke="#1c0d06" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.7 3.7 7.3-8"/></svg>';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var listEl = $('list'), coalsEl = $('coals'), dialog = $('confirm');
+  var filter = 'all';
+  var rows = [];
+  var bought = load();
+
+  function load() {
+    var result = {};
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY));
+      if (Array.isArray(saved)) saved.forEach(function (id) { result[id] = true; });
+    } catch (e) { /* хранилище недоступно: работаем без сохранения */ }
+    return result;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(Object.keys(bought)));
+    } catch (e) { /* хранилище недоступно: отметки живут до закрытия страницы */ }
+  }
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  // Не отрываем число от единицы измерения при переносе строки
+  function glue(text) { return text.replace(/(\d) (?=[а-яё])/g, '$1\u00a0'); }
+
+  function build() {
+    LIST.forEach(function (part) {
+      var section = el('section');
+      var h2 = el('h2', '', part.title);
+      if (part.where) {
+        h2.append(' ');
+        h2.append(el('span', '', '(' + part.where + ')'));
+      }
+      section.append(h2);
+
+      part.groups.forEach(function (group) {
+        var box = el('div', 'group');
+        var ul = el('ul');
+        group.items.forEach(function (item) {
+          var li = el('li');
+          var label = el('label', 'item');
+          var input = el('input');
+          input.type = 'checkbox';
+          input.checked = !!bought[item[0]];
+          var mark = el('span', 'box');
+          mark.innerHTML = CHECK;
+          var text = el('span', 'label', glue(item[1]));
+          if (item[2]) {
+            text.append(' ');
+            text.append(el('small', '', glue(item[2])));
+          }
+          label.append(input, mark, text);
+          li.append(label);
+          ul.append(li);
+
+          var row = { id: item[0], li: li, input: input, timer: 0 };
+          input.addEventListener('change', function () { toggle(row); });
+          rows.push(row);
+          coalsEl.append(el('i'));
+        });
+        box.append(el('h3', '', group.title), ul);
+        section.append(box);
+      });
+      listEl.append(section);
+    });
+  }
+
+  function toggle(row) {
+    if (row.input.checked) bought[row.id] = true; else delete bought[row.id];
+    save();
+    clearTimeout(row.timer);
+    row.timer = 0;
+    // В режиме «Осталось купить» строка исчезает не сразу: можно отменить случайное нажатие
+    if (row.input.checked && filter === 'left') {
+      row.timer = setTimeout(function () { row.timer = 0; render(); }, 900);
+    }
+    render();
+  }
+
+  function render() {
+    var done = 0;
+    rows.forEach(function (row) {
+      var isBought = !!bought[row.id];
+      if (isBought) done++;
+      row.input.checked = isBought;
+      row.li.hidden = filter === 'left' && isBought && !row.timer;
+    });
+
+    listEl.querySelectorAll('.group, section').forEach(function (box) {
+      box.hidden = !box.querySelector('li:not([hidden])');
+    });
+
+    $('count').textContent = 'Куплено ' + done + ' из ' + rows.length;
+    Array.prototype.forEach.call(coalsEl.children, function (coal, i) {
+      coal.classList.toggle('lit', i < done);
+    });
+    document.documentElement.style.setProperty('--heat', done / rows.length);
+    $('empty').hidden = !(filter === 'left' && !listEl.querySelector('li:not([hidden])'));
+    $('reset').disabled = done === 0;
+  }
+
+  document.querySelectorAll('[data-filter]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      filter = button.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b === button));
+      });
+      render();
+    });
+  });
+
+  function resetAll() {
+    bought = {};
+    rows.forEach(function (row) { clearTimeout(row.timer); row.timer = 0; });
+    save();
+    render();
+    toast('Отметки сброшены');
+  }
+
+  $('reset').addEventListener('click', function () {
+    if (dialog.showModal) {
+      dialog.returnValue = '';
+      dialog.showModal();
+    } else if (window.confirm('Сбросить все отметки?')) {
+      resetAll();
+    }
+  });
+  dialog.addEventListener('close', function () {
+    if (dialog.returnValue === 'yes') resetAll();
+  });
+
+  $('share').addEventListener('click', async function () {
+    var url = location.href.split('#')[0];
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, text: 'Список покупок для барбекю', url: url });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return; // меню просто закрыли
+      }
+    }
+    toast(await copy(url) ? 'Ссылка скопирована' : 'Не удалось скопировать. Возьмите ссылку из адресной строки');
+  });
+
+  async function copy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      var area = el('textarea');
+      area.value = text;
+      area.readOnly = true;
+      area.style.cssText = 'position:fixed;top:0;opacity:0';
+      document.body.append(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { /* ok остаётся false */ }
+      area.remove();
+      return ok;
+    }
+  }
+
+  var toastTimer;
+  function toast(message) {
+    var node = $('toast');
+    node.textContent = message;
+    node.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { node.classList.remove('show'); }, 2600);
+  }
+
+  build();
+  render();
+})();
+</script>
+</body>
+</html>

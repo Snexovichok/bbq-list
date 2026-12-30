@@ -178,11 +178,20 @@
     position: sticky;
     top: 0;
     z-index: 2;
-    background: rgba(19, 19, 34, .82);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--line);
   }
+  .bar::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: rgba(19, 19, 34, .96);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  /* В Telegram и новом Safari страница заходит под верхнюю панель браузера:
+     подложка продолжается выше экрана, чтобы список не выглядывал над счётчиком */
+  .stuck .bar::before { top: -14rem; }
   .bar .wrap {
     padding-top: calc(.75rem + env(safe-area-inset-top));
     padding-bottom: .75rem;
@@ -975,11 +984,14 @@
   }
 
   function decorate() {
-    // Провода: начало, точка провисания, конец и число лампочек
-    var strands = [[[0, 50], [62, 62], [155, -4], 8], [[0, 20], [38, 34], [92, -4], 5]];
+    // Провода: начало, точка провисания, конец, число лампочек и продолжение вверх за край экрана
+    var strands = [
+      [[0, 50], [62, 62], [155, -4], 8, 'C172-16 178-60 180-190'],
+      [[0, 20], [38, 34], [92, -4], 5, 'C104-13 110-60 112-190']
+    ];
     var html = '', n = 0;
     strands.forEach(function (st) {
-      html += '<path class="wire" d="M' + st[0] + 'Q' + st[1] + ' ' + st[2] + '"/>';
+      html += '<path class="wire" d="M' + st[0] + 'Q' + st[1] + ' ' + st[2] + st[4] + '"/>';
       for (var k = 0; k < st[3]; k++) {
         var t = (k + .5) / st[3], u = 1 - t;
         var x = u * u * st[0][0] + 2 * u * t * st[1][0] + t * t * st[2][0];

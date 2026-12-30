@@ -81,12 +81,10 @@
     grid-template-columns: 1fr 1fr;
     gap: 2px;
     overflow: hidden;
-    transition: filter .6s ease, transform .8s ease;
+    transition: filter .6s ease;
   }
   /* Началась прокрутка: фото остаётся фоном и слегка размывается */
   .scrolled .photo { filter: blur(2.5px); }
-  /* Счётчик прилип к верху: фото опускается под него, чтобы лица не прятались */
-  .stuck .photo { transform: translate(-50%, 6.5rem); }
   .photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: .8; }
   .photo::after {
     content: "";
@@ -141,7 +139,7 @@
   .hero .wrap { padding-top: calc(var(--w) * .55); padding-bottom: 2.5rem; }
 
   /* Подложка полупрозрачная: фото видно под списком */
-  .sheet { min-height: 100vh; background: rgba(19, 19, 34, .36); }
+  .sheet { min-height: 100vh; background: linear-gradient(rgba(19, 19, 34, 0), rgba(19, 19, 34, .36) 9rem); }
 
   h1 {
     margin: 0;
@@ -174,28 +172,8 @@
   .answer { display: grid; gap: .75rem; max-width: 20rem; margin: 1.5rem auto 0; }
 
   /* Прогресс и фильтр */
-  .bar {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    border-bottom: 1px solid var(--line);
-  }
-  .bar::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: rgba(19, 19, 34, .96);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-  }
-  /* В Telegram и новом Safari страница заходит под верхнюю панель браузера:
-     подложка продолжается выше экрана, чтобы список не выглядывал над счётчиком */
-  .stuck .bar::before { top: -14rem; }
-  .bar .wrap {
-    padding-top: calc(.75rem + env(safe-area-inset-top));
-    padding-bottom: .75rem;
-  }
+  /* Счётчик и фильтр: без фона, прокручиваются вместе со списком */
+  .bar .wrap { padding-top: .75rem; padding-bottom: 0; }
   .count { margin: 0; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 
   .garland { display: block; width: 100%; height: auto; margin: .375rem 0 .5rem; overflow: visible; }
@@ -209,7 +187,7 @@
     grid-template-columns: 1fr 1fr;
     padding: 3px;
     border-radius: 12px;
-    background: var(--surface);
+    background: rgba(31, 30, 53, .7);
   }
   button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
   .filter button {
@@ -338,7 +316,7 @@
   dialog form { display: grid; gap: .625rem; }
 
   /* Пожелания */
-  #wishes { scroll-margin-top: 11rem; }
+  #wishes { scroll-margin-top: 3rem; }
   #wishes ul { margin-top: 1rem; }
   .send { width: 100%; margin-top: .75rem; }
   .send small { font-size: .875rem; font-weight: 400; color: var(--muted); }
@@ -1070,13 +1048,11 @@
   }
 
   // Состояние прокрутки: размытие фото, размер гирлянды
-  var root = document.documentElement, bar = document.querySelector('.bar');
+  var root = document.documentElement;
   function onScroll() {
     root.classList.toggle('scrolled', window.scrollY > 24);
-    root.classList.toggle('stuck', bar.getBoundingClientRect().top <= 1);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
 
   build();
   if (coming) thank();
